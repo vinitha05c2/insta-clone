@@ -1,0 +1,558 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Instagram Clone — Simple Version</title>
+
+  <!-- Google Font -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg:#fafafa;
+      --card:#fff;
+      --muted:#8e8e8e;
+      --accent:#0a66ff;
+      --shadow:0 6px 18px rgba(0,0,0,0.06);
+      font-family: "Inter", sans-serif;
+    }
+
+    body {
+      margin:0;
+      background:var(--bg);
+      display:flex;
+    }
+
+    /* MAIN LAYOUT: LEFT SIDEBAR + CONTENT */
+    .layout {
+      display:flex;
+      width:100%;
+    }
+
+    /* -----------------------------------
+          LEFT FIXED SIDE NAVIGATION
+    ------------------------------------*/
+    .side-nav {
+      width:240px;
+      background:#fff;
+      height:100vh;
+      padding:20px 0;
+      border-right:1px solid #eee;
+      position:fixed;
+      top:0;
+      left:0;
+    }
+
+    .nav-items {
+      margin-top:20px;
+      display:flex;
+      flex-direction:column;
+      gap:12px;
+    }
+
+    .nav-item {
+      display:flex;
+      align-items:center;
+      gap:14px;
+      padding:12px 24px;
+      font-size:17px;
+      cursor:pointer;
+      border-radius:12px;
+      transition:0.2s;
+    }
+
+    .nav-item:hover {
+      background:#f1f1f1;
+    }
+
+    .nav-item img {
+      width:28px;
+      height:28px;
+    }
+
+    /* MAIN APP WIDTH (EXCLUDING SIDEBAR) */
+    .app {
+      margin-left:260px;
+      width:100%;
+      max-width:1150px;
+      padding:24px;
+      display:grid;
+      grid-template-columns:640px 360px;
+      gap:28px;
+    }
+
+    /* --- TOP BAR (Header) --- */
+    header {
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      padding:12px 0;
+    }
+
+    .brand {
+      font-size:24px;
+      font-weight:700;
+    }
+
+    .search input {
+      width:100%;
+      padding:8px;
+      border:1px solid #ddd;
+      border-radius:8px;
+    }
+
+    .icons {
+      display:flex;
+      gap:12px;
+    }
+
+    .icon {
+      width:36px;
+      height:36px;
+      background:#fff;
+      border-radius:50%;
+      display:grid;
+      place-items:center;
+      box-shadow:var(--shadow);
+    }
+
+    /* STORIES */
+    .stories {
+      background:var(--card);
+      padding:12px;
+      border-radius:14px;
+      display:flex;
+      gap:14px;
+      box-shadow:var(--shadow);
+      margin-bottom:20px;
+    }
+
+    .story {
+      width:70px;
+      text-align:center;
+    }
+
+    .ring {
+      width:66px;
+      height:66px;
+      border-radius:50%;
+      padding:3px;
+      background:linear-gradient(45deg,#ff7a18,#af002d,#7928ca);
+      display:flex;
+      justify-content:center;
+      align-items:center;
+    }
+
+    .story-img {
+      width:100%;
+      height:100%;
+      object-fit:cover;
+      border-radius:50%;
+      background:#fff;
+      padding:3px;
+    }
+
+    .muted {
+      color:var(--muted);
+      font-size:12px;
+      margin-top:4px;
+    }
+
+    /* POSTS */
+    .card {
+      background:#fff;
+      border-radius:14px;
+      box-shadow:var(--shadow);
+      margin-bottom:20px;
+    }
+
+    .post-header {
+      display:flex;
+      align-items:center;
+      padding:12px;
+    }
+
+    .avatar {
+      width:44px;
+      height:44px;
+      border-radius:50%;
+      overflow:hidden;
+      margin-right:10px;
+    }
+
+    .post-image img {
+      width:100%;
+      height:420px;
+      object-fit:cover;
+    }
+
+    .post-actions {
+      display:flex;
+      justify-content:space-between;
+      padding:12px;
+    }
+
+    .actions-left {
+      display:flex;
+      gap:12px;
+    }
+
+    .like, .comment, .share {
+      width:36px;
+      height:36px;
+      background:#fafafa;
+      border:1px solid #eee;
+      border-radius:8px;
+      display:grid;
+      place-items:center;
+    }
+
+    .likes, .caption {
+      padding:0 12px 12px;
+    }
+
+    .caption {
+      color:var(--muted);
+    }
+
+    /* SIDEBAR RIGHT */
+    .profile-card {
+      background:var(--card);
+      padding:16px;
+      border-radius:14px;
+      box-shadow:var(--shadow);
+      display:flex;
+      gap:14px;
+      align-items:center;
+    }
+
+    .sidebar-ring {
+      width:72px;
+      height:72px;
+      padding:3px;
+      border-radius:50%;
+      background:linear-gradient(45deg,#ff7a18,#af002d,#7928ca);
+      display:flex;
+      justify-content:center;
+      align-items:center;
+    }
+
+    .sidebar-img {
+      width:100%;
+      height:100%;
+      padding:3px;
+      background:#fff;
+      border-radius:50%;
+      object-fit:cover;
+    }
+
+    .suggestions {
+      margin-top:12px;
+      background:#fff;
+      padding:12px;
+      border-radius:14px;
+      box-shadow:var(--shadow);
+    }
+
+    .suggestion {
+      display:flex;
+      justify-content:space-between;
+      padding:10px 0;
+    }
+
+    .who {
+      display:flex;
+      gap:10px;
+      align-items:center;
+    }
+
+    .suggestion-img {
+      width:44px;
+      height:44px;
+      border-radius:50%;
+      object-fit:cover;
+    }
+
+    .small-muted {
+      color:var(--muted);
+      font-size:13px;
+    }
+
+    .follow {
+      background:none;
+      color:var(--accent);
+      border:0;
+      font-weight:700;
+      cursor:pointer;
+    }
+
+    footer {
+      margin-top:12px;
+      font-size:12px;
+      color:var(--muted);
+    }
+
+  </style>
+</head>
+
+<body>
+
+<div class="layout">
+
+  <!-- ----------------------------- LEFT SIDE NAVIGATION ----------------------------- -->
+  <div class="side-nav">
+
+    <div class="nav-items">
+
+      <div class="nav-item">🏠 Home</div>
+      <div class="nav-item">🔍 Search</div>
+      <div class="nav-item">🧭 Explore</div>
+      <div class="nav-item">✉ Messages</div>
+      <div class="nav-item">❤ Notifications</div>
+      <div class="nav-item">➕ Create</div>
+
+      <div class="nav-item">
+        <img src="photo9.png" style="border-radius:50%;"> Profile
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- ----------------------------- MAIN CONTENT + RIGHT SIDEBAR ----------------------------- -->
+
+  <div class="app">
+
+    <!-- LEFT FEED -->
+    <div>
+      <header>
+        <div class="brand">instagram</div>
+      </header>
+
+      <main>
+        <div class="stories">
+
+          <div class="story">
+            <div class="ring"><img src="photo7.png" class="story-img"></div>
+            <div class="muted">Your Story</div>
+          </div>
+
+          <div class="story">
+            <div class="ring"><img src="photo3.png" class="story-img"></div>
+            <div class="muted">diya_42</div>
+          </div>
+
+          <div class="story">
+            <div class="ring"><img src="photo4.png" class="story-img"></div>
+            <div class="muted">venky_8</div>
+          </div>
+
+          <div class="story">
+            <div class="ring"><img src="photo5.png" class="story-img"></div>
+            <div class="muted">sai@</div>
+          </div>
+
+          <div class="story">
+            <div class="ring"><img src="photo6.png" class="story-img"></div>
+            <div class="muted">ravi_143</div>
+          </div>
+
+        </div>
+
+        <!-- POST 1 -->
+        <article class="card">
+          <div class="post-header">
+            <div class="avatar">
+              <img src="photo8.png" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">
+            </div>
+            <div>
+              <strong>reddy#girl</strong>
+              <div class="muted">Location • 2h</div>
+            </div>
+          </div>
+
+          <div class="post-image">
+            <img src="photo1.png">
+          </div>
+
+          <div class="post-actions">
+            <div class="actions-left">
+              <div class="like">❤</div>
+              <div class="comment">💬</div>
+              <div class="share">✈</div>
+            </div>
+            <div class="icon">🔖</div>
+          </div>
+
+          <div class="likes">1,024 likes</div>
+          <div class="caption"><strong>sai@</strong> This is a pleasant view</div>
+        </article>
+        
+        <!-- POST 2 -->
+        <article class="card">
+          <div class="post-header">
+            <div class="avatar">
+              <img src="photo3.png" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">
+            </div>
+            <div>
+              <strong>vinny@143</strong>
+              <div class="muted">Location • 8h</div>
+            </div>
+          </div>
+
+          <div class="post-image">
+            <img src="photo2.png">
+          </div>
+
+          <div class="post-actions">
+            <div class="actions-left">
+              <div class="like">❤</div>
+              <div class="comment">💬</div>
+              <div class="share">✈</div>
+            </div>
+            <div class="icon">🔖</div>
+          </div>
+
+          <div class="likes">87 likes</div>
+          <div class="caption"><strong>diya_42</strong> nice view</div>
+        </article>
+        <!-- POST 3 (VIDEO) -->
+<article class="card">
+  <div class="post-header">
+    <div class="avatar">
+      <img src="photo5.png" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">
+    </div>
+    <div>
+      <strong>siri@</strong>
+      <div class="muted">Location • 4h</div>
+    </div>
+  </div>
+
+  <div class="post-image">
+    <video width="100%" height="420" controls style="border-radius:14px;object-fit:cover;">
+      <source src="video1.mp4" type="video/mp4">
+    </video>
+  </div>
+
+  <div class="post-actions">
+    <div class="actions-left">
+      <div class="like">❤</div>
+      <div class="comment">💬</div>
+      <div class="share">✈</div>
+    </div>
+    <div class="icon">🔖</div>
+  </div>
+
+  <div class="likes">542 likes</div>
+  <div class="caption"><strong>siri@</strong> chill vibes ✨</div>
+</article>
+
+
+
+<!-- POST 4 (VIDEO) -->
+<article class="card">
+  <div class="post-header">
+    <div class="avatar">
+      <img src="photo6.png" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">
+    </div>
+    <div>
+      <strong>ravi_143</strong>
+      <div class="muted">Location • 12h</div>
+    </div>
+  </div>
+
+  <div class="post-image">
+    <video width="100%" height="420" controls style="border-radius:14px;object-fit:cover;">
+      <source src="video2.mp4" type="video/mp4">
+    </video>
+  </div>
+
+  <div class="post-actions">
+    <div class="actions-left">
+      <div class="like">❤</div>
+      <div class="comment">💬</div>
+      <div class="share">✈</div>
+    </div>
+    <div class="icon">🔖</div>
+  </div>
+
+  <div class="likes">1,205 likes</div>
+  <div class="caption"><strong>ravi_143</strong> sunset moments 🌇</div>
+</article>
+
+
+      </main>
+    </div>
+
+    <!-- RIGHT SIDEBAR -->
+    <aside>
+      <div class="profile-card">
+        <div class="sidebar-ring">
+          <img src="photo9.png" class="sidebar-img">
+        </div>
+        <div>
+          <strong>vinny@31</strong>
+          <div class="muted">VinithaRaghavareddy</div>
+        </div>
+      </div>
+
+      <!-- SUGGESTIONS -->
+      <div class="suggestions">
+        <h4>Suggested for you</h4>
+
+        <div class="suggestion">
+          <div class="who">
+            <img src="photo3.png" class="suggestion-img">
+            <div>
+              <strong>joy.....♡ ⚡</strong>
+              <div class="small-muted">Followed by cherryy_reddyy</div>
+            </div>
+          </div>
+          <button class="follow">Follow</button>
+        </div>
+
+        <div class="suggestion">
+          <div class="who">
+            <img src="photo4.png" class="suggestion-img">
+            <div>
+              <strong>Vyjayanthi reddy</strong>
+              <div class="small-muted">Followed by yeona_1914 + 1</div>
+            </div>
+          </div>
+          <button class="follow">Follow</button>
+        </div>
+
+        <div class="suggestion">
+          <div class="who">
+            <img src="photo2.png" class="suggestion-img">
+            <div>
+              <strong>varun@v</strong>
+              <div class="small-muted">Followed by cherryy_reddyy</div>
+            </div>
+          </div>
+          <button class="follow">Follow</button>
+        </div>
+
+        <div class="suggestion">
+          <div class="who">
+            <img src="photo1.png" class="suggestion-img">
+            <div>
+              <strong>varinya@31</strong>
+              <div class="small-muted">Followed by cherryy_reddyy</div>
+            </div>
+          </div>
+          <button class="follow">Follow</button>
+        </div>
+
+      </div>
+
+      <footer>About • Help • API • Jobs • Privacy • Terms</footer>
+    </aside>
+
+  </div>
+
+</div>
+
+</body>
+</html>
